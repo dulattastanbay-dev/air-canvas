@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+# Hand-tracking model auto-downloads on first run (~7.8 MB); see ensure_model().
+*.task
+# Saved drawings created with the 's' key.
+drawing_*.png
+.venv/
+venv/
+.DS_Store
