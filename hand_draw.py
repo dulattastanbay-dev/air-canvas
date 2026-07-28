@@ -82,7 +82,15 @@ def ensure_model() -> Path:
     if MODEL_FILE.exists() and MODEL_FILE.stat().st_size > 1_000_000:
         return MODEL_FILE
     print("Downloading hand-tracking model (one-time, ~7.8 MB)...")
-    urllib.request.urlretrieve(MODEL_URL, MODEL_FILE)
+    # Download to a temp file first, then move it into place atomically, so an
+    # interrupted download can't leave a partial model that gets reused (the
+    # size check above would happily accept a truncated >1 MB file).
+    tmp = MODEL_FILE.with_name(MODEL_FILE.stem + ".part" + MODEL_FILE.suffix)
+    try:
+        urllib.request.urlretrieve(MODEL_URL, tmp)
+        tmp.replace(MODEL_FILE)
+    finally:
+        tmp.unlink(missing_ok=True)
     print("  done.")
     return MODEL_FILE
 
